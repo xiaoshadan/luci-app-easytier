@@ -22,40 +22,20 @@ permissions:
   contents: write
 jobs:
   build:
-    name: Build ${{ matrix.arch }}-${{ matrix.sdk }}
+    name: Build ${{ matrix.label }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        arch:
-          - aarch64_cortex-a53
-          - aarch64_cortex-a72
-          - aarch64_generic
-          - arm_arm1176jzf-s_vfp
-          - arm_arm926ej-s
-          - arm_cortex-a15_neon-vfpv4
-          - arm_cortex-a5_vfpv4
-          - arm_cortex-a7
-          - arm_cortex-a7_neon-vfpv4
-          - arm_cortex-a8_vfpv3
-          - arm_cortex-a9
-          - arm_cortex-a9_neon
-          - arm_cortex-a9_vfpv3-d16
-          - arm_fa526
-          #- arm_mpcore
-          - arm_xscale
-          - mips_24kc
-          #- mips_4kec
-          - mips_mips32
-          - mipsel_24kc
-          - mipsel_24kc_24kf
-          - mipsel_74kc
-          - mipsel_mips32
-          - x86_64
-          
-        sdk:
-          - 22.03.7
-          - SNAPSHOT
+        include:
+          - arch: aarch64_cortex-a53
+            sdk: 23.05.5
+            packages: easytier-noweb luci-app-easytier
+            label: aarch64_cortex-a53-23.05.5-lite
+          - arch: x86_64
+            sdk: 22.03.7
+            packages: easytier luci-app-easytier
+            label: x86_64-22.03.7-full
 
     steps:
       - uses: actions/checkout@v6
@@ -88,7 +68,7 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}-${{ matrix.sdk }}
           FEEDNAME: packages_ci
-          PACKAGES: easytier easytier-noweb luci-app-easytier
+          PACKAGES: ${{ matrix.packages }}
           #NO_DEFAULT_FEEDS: 1
           NO_REFRESH_CHECK: 1
           NO_SHFMT_CHECK: 1
@@ -98,7 +78,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.arch }}-${{ matrix.sdk }}
+          name: ${{ matrix.label }}
           path: bin/packages/${{ matrix.arch }}/packages_ci/*
 
   release:
@@ -131,7 +111,9 @@ jobs:
 
              > ### ![](https://img.shields.io/badge/%E7%BC%96%E8%AF%91%E6%97%B6%E9%97%B4-${{ env.build_time }}-easytier?logo=github&labelColor=%E9%A1%BB)![](https://img.shields.io/github/downloads/${{ github.repository }}/${{ env.TAG }}/total?label=%E4%B8%8B%E8%BD%BD%E6%AC%A1%E6%95%B0&logo=github)
 
-             - 其中 **`22.03.7`** 里面是ipk安装包 **`SNAPSHOT`** 里面是apk安装包
+             - **`aarch64_cortex-a53-23.05.5-lite`**：适用于小闪存设备（aarch64/cortex-a53），包含 easytier-noweb（无 Web 控制台）+ luci-app-easytier，基于 OpenWrt 23.05.5
+
+             - **`x86_64-22.03.7-full`**：适用于虚拟机/大闪存设备（x86_64），包含 easytier（含 Web 控制台）+ luci-app-easytier，基于 OpenWrt 22.03.7
 
              - **`*.apk` 是OpenWrt新版的APK包** 对于apk包跳过证书命令
              `apk add --allow-untrusted luci-app-easytier.apk`
@@ -140,5 +122,3 @@ jobs:
            
             tag_name: ${{ env.TAG }}
             files: release/*.zip
- 
-
