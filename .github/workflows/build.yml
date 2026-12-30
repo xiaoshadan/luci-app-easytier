@@ -75,9 +75,10 @@ jobs:
           ARCH: ${{ matrix.arch }}-${{ matrix.sdk }}
           FEEDNAME: packages_ci
           PACKAGES: ${{ matrix.packages }}
-          # Belt-and-braces: if the in-Makefile include of version.mk fails
-          # (e.g. feeds symlink layout), make falls back to this env var.
-          EASYTIER_VERSION: ${{ env.EASYTIER_VERSION }}
+          # NOTE: gh-action-sdk's docker run only forwards a fixed env whitelist
+          # (BUILD/FEEDNAME/PACKAGES/V/...), so custom vars like EASYTIER_VERSION
+          # never reach the container. The package Makefiles locate version.mk
+          # themselves; the GITHUB_ENV var below is for log/README use only.
           #NO_DEFAULT_FEEDS: 1
           NO_REFRESH_CHECK: 1
           NO_SHFMT_CHECK: 1

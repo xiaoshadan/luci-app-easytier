@@ -1,15 +1,26 @@
+# Capture this Makefile's own path BEFORE any include: GNU make appends every
+# included file to MAKEFILE_LIST, so after "include rules.mk" below the
+# lastword would be rules.mk (SDK root) instead of this Makefile.
+EASYTIER_SELF:=$(lastword $(MAKEFILE_LIST))
+
 include $(TOPDIR)/rules.mk
 
 # Locate version.mk robustly:
 # 1) normal layout: <repo>/<pkg>/Makefile -> <repo>/version.mk
-# 2) OpenWrt feeds install symlinks package/feeds/<feed>/<pkg> -> /feed/<pkg>,
+# 2) OpenWrt feeds install per-package symlinks package/feeds/<feed>/<pkg> -> <feed>/<pkg>,
 #    where "../version.mk" relative to the symlink path does not exist.
 #    $(realpath) resolves the symlink so we can reach the feed root again.
-EASYTIER_VERSION_MK:=$(wildcard $(dir $(lastword $(MAKEFILE_LIST)))../version.mk)
+EASYTIER_VERSION_MK:=$(wildcard $(dir $(EASYTIER_SELF))../version.mk)
 ifeq ($(EASYTIER_VERSION_MK),)
-EASYTIER_VERSION_MK:=$(wildcard $(abspath $(dir $(realpath $(lastword $(MAKEFILE_LIST))))../version.mk))
+EASYTIER_VERSION_MK:=$(wildcard $(abspath $(dir $(realpath $(EASYTIER_SELF)))../version.mk))
 endif
 -include $(EASYTIER_VERSION_MK)
+
+# Diagnostic: make the resolved version visible in build logs (skipped during
+# the metadata dump scan so stdout stays parseable by package-metadata.pl).
+ifeq ($(DUMP),)
+$(info easytier-noweb: version.mk=[$(EASYTIER_VERSION_MK)] EASYTIER_VERSION=$(if $(EASYTIER_VERSION),$(EASYTIER_VERSION),2.7.0 (fallback)))
+endif
 
 PKG_NAME:=easytier-noweb
 PKG_VERSION:=$(or $(EASYTIER_VERSION),2.7.0)
