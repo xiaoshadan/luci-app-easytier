@@ -63,6 +63,7 @@ opkg install kmod-tun
 
 - **小闪存设备**：下载 `easytier-noweb_*.ipk` + `luci-app-easytier_*.ipk`
 - **普通设备**：下载 `easytier_*.ipk` + `luci-app-easytier_*.ipk`
+- **（可选）** 如需更新中文翻译，同时下载 `luci-i18n-easytier-zh-cn_*.ipk`（`all` 架构，与设备架构无关）
 
 ---
 
@@ -89,6 +90,8 @@ opkg remove easytier
 opkg remove easytier --force-remove
 ```
 
+> 💡 **只需卸载核心包**：本次迁移仅涉及核心包拆分（`easytier` → `easytier` / `easytier-noweb`）。`luci-app-easytier` 保持不变，无需卸载，直接在步骤 3 用新版 ipk 覆盖安装即可；`luci-i18n-easytier-zh-cn` 为独立包且与主包无依赖关系，同样无需卸载。
+
 ### 步骤 3：安装新版 easytier-noweb + luci-app-easytier
 
 由于第三方固件（如 Kwrt）的内核哈希可能与官方包不一致，需要使用 `--force-depends` 跳过依赖校验：
@@ -97,8 +100,11 @@ opkg remove easytier --force-remove
 # 安装 easytier-noweb（不含 Web 控制台，节省空间）
 opkg install /tmp/easytier-noweb_*.ipk --force-depends
 
-# 安装 luci-app-easytier
+# 安装 luci-app-easytier（对已安装包执行 install 即为覆盖升级，无需先卸载）
 opkg install /tmp/luci-app-easytier_*.ipk --force-depends
+
+# （可选）更新中文语言包：如 Release 提供新版翻译
+opkg install /tmp/luci-i18n-easytier-zh-cn_*.ipk --force-depends
 ```
 
 > 💡 `--force-depends` 会忽略 `cannot find dependency kernel` 等内核哈希校验错误，不影响实际运行。
@@ -163,6 +169,8 @@ uci commit easytier
 opkg remove easytier
 ```
 
+> 💡 **只需卸载核心包**：`luci-app-easytier` 保持不变，无需卸载，直接在步骤 3 覆盖安装新版即可；`luci-i18n-easytier-zh-cn` 为独立包，同样无需卸载。
+
 > 💡 如果之前使用官方发布版（非 ipk 安装），直接删除二进制文件即可：
 > ```bash
 > rm -f /usr/bin/easytier-core /usr/bin/easytier-cli /usr/bin/easytier-web
@@ -174,8 +182,11 @@ opkg remove easytier
 # 安装 easytier（含 Web 控制台）
 opkg install /tmp/easytier_*.ipk
 
-# 安装 luci-app-easytier
+# 安装 luci-app-easytier（对已安装包执行 install 即为覆盖升级，无需先卸载）
 opkg install /tmp/luci-app-easytier_*.ipk
+
+# （可选）更新中文语言包：如 Release 提供新版翻译
+opkg install /tmp/luci-i18n-easytier-zh-cn_*.ipk
 ```
 
 > 💡 iStoreOS 虚拟机存储空间充足，无需 `--force-depends`。如遇内核依赖问题，同样可加 `--force-depends`。
@@ -234,6 +245,12 @@ rm -f /usr/bin/easytier-core /usr/bin/easytier-cli /usr/bin/easytier-web
 sed -i '/^Package: easytier$/,/^$/d' /usr/lib/opkg/status
 ```
 
+> 💡 **卸载范围说明**：迁移时只需卸载旧版核心包 `easytier`。`luci-app-easytier` 无需卸载（直接覆盖安装新版即可）；`luci-i18n-easytier-zh-cn` 为独立包且与主包无依赖关系，同样无需卸载。如需彻底清除重装，可执行：
+> ```bash
+> opkg remove luci-app-easytier luci-i18n-easytier-zh-cn
+> ```
+> 卸载 `luci-app-easytier` 时其 `prerm` 脚本会自动备份配置到 `/tmp/`，重装后自动恢复（设备未重启的前提下）。
+
 ### 2. 安装时 `cannot find dependency kernel`
 
 **现象**：执行 `opkg install` 时报 `cannot find dependency kernel` 或内核版本不匹配。
@@ -264,6 +281,12 @@ opkg install /tmp/luci-app-easytier_*.ipk --force-depends
    ```bash
    rm -rf /tmp/luci-*
    /etc/init.d/uhttpd restart
+   ```
+4. **彻底重装（可选）**：若以上方法无效，可卸载后重装（`prerm` 会自动备份配置，重装后自动恢复，前提是设备未重启）：
+   ```bash
+   opkg remove luci-app-easytier luci-i18n-easytier-zh-cn
+   opkg install /tmp/luci-app-easytier_*.ipk
+   opkg install /tmp/luci-i18n-easytier-zh-cn_*.ipk   # 如 Release 提供
    ```
 
 ### 4. `tun` 模块未加载
@@ -387,6 +410,7 @@ flowchart TD
 - [ ] 已卸载旧版 `easytier` 包
 - [ ] 已安装新版核心包（`easytier` 或 `easytier-noweb`）
 - [ ] 已安装 `luci-app-easytier`
+- [ ] （可选）已更新 `luci-i18n-easytier-zh-cn` 中文语言包
 - [ ] 已验证配置文件保留完整
 - [ ] 已启动服务并确认运行正常
 - [ ] 已清除浏览器缓存，LuCI 界面正常显示

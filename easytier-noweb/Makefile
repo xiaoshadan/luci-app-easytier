@@ -1,5 +1,15 @@
 include $(TOPDIR)/rules.mk
--include $(dir $(lastword $(MAKEFILE_LIST)))../version.mk
+
+# Locate version.mk robustly:
+# 1) normal layout: <repo>/<pkg>/Makefile -> <repo>/version.mk
+# 2) OpenWrt feeds install symlinks package/feeds/<feed>/<pkg> -> /feed/<pkg>,
+#    where "../version.mk" relative to the symlink path does not exist.
+#    $(realpath) resolves the symlink so we can reach the feed root again.
+EASYTIER_VERSION_MK:=$(wildcard $(dir $(lastword $(MAKEFILE_LIST)))../version.mk)
+ifeq ($(EASYTIER_VERSION_MK),)
+EASYTIER_VERSION_MK:=$(wildcard $(abspath $(dir $(realpath $(lastword $(MAKEFILE_LIST))))../version.mk))
+endif
+-include $(EASYTIER_VERSION_MK)
 
 PKG_NAME:=easytier-noweb
 PKG_VERSION:=$(or $(EASYTIER_VERSION),2.7.0)

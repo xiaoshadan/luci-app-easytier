@@ -62,13 +62,22 @@ jobs:
           exit 0
           EOF
           chmod +x luci-app-easytier/root/etc/uci-defaults/luci-i18n-easytier-zh-cn
-          
+
+      - name: Export EasyTier version
+        run: |
+          EASYTIER_VERSION="$(awk -F= '/^EASYTIER_VERSION=/{print $2}' version.mk | tr -d '[:space:]')"
+          echo "EASYTIER_VERSION=${EASYTIER_VERSION}" >> "$GITHUB_ENV"
+          echo "EasyTier version: ${EASYTIER_VERSION}"
+
       - name: Building packages
         uses: openwrt/gh-action-sdk@main
         env:
           ARCH: ${{ matrix.arch }}-${{ matrix.sdk }}
           FEEDNAME: packages_ci
           PACKAGES: ${{ matrix.packages }}
+          # Belt-and-braces: if the in-Makefile include of version.mk fails
+          # (e.g. feeds symlink layout), make falls back to this env var.
+          EASYTIER_VERSION: ${{ env.EASYTIER_VERSION }}
           #NO_DEFAULT_FEEDS: 1
           NO_REFRESH_CHECK: 1
           NO_SHFMT_CHECK: 1
