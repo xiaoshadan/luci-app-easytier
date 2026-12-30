@@ -34,8 +34,8 @@ jobs:
             label: aarch64_cortex-a53-23.05.5-lite
           - arch: x86_64
             sdk: 22.03.7
-            packages: easytier luci-app-easytier
-            label: x86_64-22.03.7-full
+            packages: easytier-noweb luci-app-easytier
+            label: x86_64-22.03.7-lite
 
     steps:
       - uses: actions/checkout@v6
@@ -240,7 +240,7 @@ jobs:
 
              - **`aarch64_cortex-a53-23.05.5-lite`**：适用于小闪存设备（aarch64/cortex-a53），包含 easytier-noweb（无 Web 控制台）+ luci-app-easytier，基于 OpenWrt 23.05.5
 
-             - **`x86_64-22.03.7-full`**：适用于虚拟机/大闪存设备（x86_64），包含 easytier（含 Web 控制台）+ luci-app-easytier，基于 OpenWrt 22.03.7
+             - **`x86_64-22.03.7-lite`**：适用于虚拟机设备（x86_64），包含 easytier-noweb（无 Web 控制台）+ luci-app-easytier，基于 OpenWrt 22.03.7
 
              - **`*.apk` 是OpenWrt新版的APK包** 对于apk包跳过证书命令
              `apk add --allow-untrusted luci-app-easytier.apk`
